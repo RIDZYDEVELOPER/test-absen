@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABSENSI KELAS X-C</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .success-toast {
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg flex items-center justify-center p-4">
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 w-80 space-y-2"></div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="w-full max-w-md">
+        <div class="glass-effect p-8 rounded-xl card-shadow text-white">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 mx-auto mb-4 bg-white/20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user-graduate text-3xl"></i>
+                </div>
+                <h1 class="text-3xl font-bold mb-2">ABSENSI KELAS X-C</h1>
+                <p class="text-white/80">Sistem Presensi Digital Terpadu</p>
+            </div>
+
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Username</label>
+                    <div class="relative">
+                        <i class="fas fa-user absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" id="username" 
+                               class="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30" 
+                               placeholder="Masukkan username" required>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2">Password</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input type="password" id="password" 
+                               class="w-full pl-10 pr-4 py-3 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30" 
+                               placeholder="Masukkan password" required>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center">
+                        <input type="checkbox" id="rememberMe" class="w-4 h-4 text-purple-600 bg-gray-100 border-gray-300 rounded">
+                        <span class="ml-2 text-sm">Ingat saya</span>
+                    </label>
+                    <a href="#" class="text-sm text-white/80 hover:text-white">Lupa password?</a>
+                </div>
+
+                <button type="submit" class="w-full bg-white text-purple-600 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Masuk
+                </button>
+            </form>
+
+            <div class="mt-6 pt-6 border-t border-white/20">
+                <p class="text-center text-white/80 text-sm">
+                    Demo Login: <br>
+                    Admin - admin/12345<br>
+                    Guru Matematika - guru_mat/12345<br>
+                    Guru Bahasa Inggris - guru_ing/12345<br>
+                    Guru Fisika - guru_fis/12345<br>
+                    Guru Bahasa Indonesia - guru_ind/12345<br>
+                    Siswa - siswa1/12345 (siswa1 sampai siswa35)
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden w-full max-w-6xl">
+        <!-- Header -->
+        <header class="glass-effect p-6 mb-6 rounded-xl card-shadow text-white">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mr-4">
+                        <i class="fas fa-user-graduate text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">ABSENSI KELAS X-C</h1>
+                        <p class="text-white/80">Sistem Presensi Digital</p>
+                    </div>
+                </div>
+                
+                <div class="text-right">
+                    <div id="currentDateTime" class="text-lg font-semibold"></div>
+                    <div class="flex items-center space-x-4 mt-2">
+                        <span id="userName" class="text-white/90"></span>
+                        <span id="userRole" class="bg-white/20 px-3 py-1 rounded-full text-xs"></span>
+                        <button onclick="logout()" class="bg-white/20 hover:bg-white/30 px-4 py-1 rounded-lg text-sm transition-colors">
+                            <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Admin Dashboard -->
+        <div id="adminPanel" class="hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <div class="glass-effect p-6 rounded-xl card-shadow text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/70">Total Siswa</p>
+                            <p class="text-3xl font-bold" id="totalStudents">35</p>
+                        </div>
+                        <div class="w-12 h-12 bg-green-400/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-users text-green-400"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-effect p-6 rounded-xl card-shadow text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/70">Kehadiran Hari Ini</p>
+                            <p class="text-3xl font-bold" id="todayAttendance">0</p>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-400/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-check-circle text-blue-400"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-effect p-6 rounded-xl card-shadow text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-white/70">Tidak Hadir</p>
+                            <p class="text-3xl font-bold" id="absentToday">35</p>
+                        </div>
+                        <div class="w-12 h-12 bg-red-400/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-times-circle text-red-400"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Student Management -->
+                <div class="glass-effect p-6 rounded-xl card-shadow">
+                    <h2 class="text-xl font-semibold text-white mb-4">Daftar 35 Siswa Kelas X-C</h2>
+                    
+                    <div class="mb-4 flex space-x-2">
+                        <input type="text" id="searchStudent" placeholder="Cari siswa..." 
+                               class="flex-1 p-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/60">
+                        <button onclick="filterStudents()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 rounded-lg">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="space-y-2 max-h-96 overflow-y-auto scrollbar-hide" id="studentsList">
+                        <!-- Students will be listed here -->
+                    </div>
+                </div>
+
+                <!-- Attendance Reports -->
+                <div class="glass-effect p-6 rounded-xl card-shadow">
+                    <h2 class="text-xl font-semibold text-white mb-4">Laporan Presensi</h2>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-white/80 mb-2">Dari Tanggal:</label>
+                            <input type="date" id="startDate" class="w-full p-2 bg-white/10 border border-white/20 rounded-lg text-white">
+                        </div>
+                        <div>
+                            <label class="block text-white/80 mb-2">Sampai Tanggal:</label>
+                            <input type="date" id="endDate" class="w-full p-2 bg-white/10 border border-white/20 rounded-lg text-white">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-white/80 mb-2">Mata Pelajaran:</label>
+                        <select id="reportSubject" class="w-full p-2 bg-white/10 borderoption>
+                            <option value="informatika">Informatika</option>
+                            <option value="bk">BK</option>
+                            <option value="koding"></option>
+                        </select>
+                    </div>
+                    
+                    <button onclick="generateReport()" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-lg mb-4">
+                        <i class="fas fa-file-alt mr-2"></i>Generate Report
+                    </button>
+                    
+                    <div class="mt-4 p-4 bg-white/10 rounded-lg">
+                        <h4 class="text-white font-semibold mb-2">Statistik Presensi</h4>
+                        <div id="reportStats" class="text-white/80">
+                            Pilih tanggal untuk melihat laporan
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Teacher Dashboard -->
+        <div id="teacherPanel" class="hidden">
+            <div class="glass-effect p-6 rounded-xl card-shadow mb-6">
+                <h2 class="text-xl font-semibold text-white mb-4">Presensi Kelas X-C</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-white/80 mb-2">Mata Pelajaran:</label>
+                        <select id="subjectSelect" class="w-full p-3 bg-white/10 border border-white/20 rounded-lg text-white">
+                            <option value="matematika">Matematika</option>
+                            <option value="bahasa_inggris">Bahasa Inggris</option>
+                            <option value="fisika">Fisika</option>
+                            <option value="kimia">Kimia</option>
+                            <option value="biologi">Biologi</option>
+                            <option value="koding">Koding</option>
+                            <option value="bk">BK</option>
+                            <option value="sejarah">Sejarah</option>
+                            <option value="bahasa indonesia">Bahasa Indonesia</option>
+                            <option value="sosiologi">Sosiologi</option>
+                            <option value="informatika">Informatika</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-white/80 mb-2">Pertemuan Ke:</label>
+                        <input type="number" id="meetingNumber" min="1" value="1" 
+                               class="w-full p-3 bg-white/10 border border-white/20 rounded-lg text-white">
+                    </div>
+                </div>
+
+                <div class="mb-4 flex space-x-2">
+                    <input type="text" id="searchStudentTeacher" placeholder="Cari siswa..." 
+                           class="flex-1 p-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/60">
+                    <button onclick="filterStudentsTeacher()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 rounded-lg">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-3 max-h-96 overflow-y-auto scrollbar-hide" id="attendanceList">
+                    <!-- Student attendance list will be here -->
+                </div>
+
+                <div class="mt-6 grid grid-cols-2 gap-4">
+                    <button onclick="markAllPresent()" class="bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-semibold">
+                        <i class="fas fa-check-double mr-2"></i>Semua Hadir
+                    </button>
+                    <button onclick="submitAttendance()" class="bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg font-semibold">
+                        <i class="fas fa-save mr-2"></i>Simpan Presensi
+                    </button>
+                </div>
+            </div>
+
+            <!-- Today's Attendance Summary -->
+            <div class="glass-effect p-6 rounded-xl card-shadow">
+                <h2 class="text-xl font-semibold text-white mb-4">Rekap Presensi Hari Ini</h2>
+                <div id="todaySummary" class="text-white/80">
+                    Data akan muncul setelah presensi dilakukan
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Dashboard -->
+        <div id="studentPanel" class="hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Attendance Action -->
+                <div class="glass-effect p-6 rounded-xl card-shadow">
+                    <h2 class="text-xl font-semibold text-white mb-4">Presensi Hari Ini</h2>
+                    
+                    <div id="attendanceStatus" class="text-center py-8">
+                        <div class="w-16 h-16 mx-auto mb-4 bg-white/20 rounded-full flex items-center justify-center">
+                            <i class="fas fa-question text-2xl"></i>
+                        </div>
+                        <p class="text-white/80">Status presensi akan muncul di sini</p>
+                    </div>
+
+                    <button id="attendanceButton" onclick="markAttendance()" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-semibold">
+                        <i class="fas fa-fingerprint mr-2"></i>Absen Sekarang
+                    </button>
+                </div>
+
+                <!-- Attendance History -->
+                <div class="glass-effect p-6 rounded-xl card-shadow">
+                    <h2 class="text-xl font-semibold text-white mb-4">Riwayat Presensi</h2>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-white/80 mb-2">Bulan:</label>
+                            <select id="monthSelect" class="w-full p-2 bg-white/10 border border-white/20 rounded-lg text-white">
+                                <option value="0">Januari</option>
+                                <option value="1">Februari</option>
+                                <option value="2">Maret</option>
+                                <option value="3">April</option>
+                                <option value="4">Mei</option>
+                                <option value="5">Juni</option>
+                                <option value="6">Juli</option>
+                                <option value="7">Agustus</option>
+                                <option value="8">September</option>
+                                <option value="9">Oktober</option>
+                                <option value="10">November</option>
+                                <option value="11">Desember</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-white/80 mb-2">Mapel:</label>
+                            <select id="subjectFilter" class="w-full p-2 bg-white/10 border border-white/20 rounded-lg text-white">
+                                <option value="all">Semua Mapel</option>
+                                <option value="matematika">Matematika</option>
+                                <option value="bahasa_inggris">Bahasa Inggris</option>
+                                <option value="fisika">Fisika</option>
+                                <option value="kimia">Kimia</option>
+                                <option value="biologi">Biologi</option>
+                                <option value="informatika">Informatika</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 max-h-60 overflow-y-auto scrollbar-hide" id="attendanceHistory">
+                        <!-- Attendance history will be listed here -->
+                    </div>
+
+                    <div class="mt-4 p-3 bg-white/10 rounded-lg">
+                        <p class="text-white/80 text-sm">Total Kehadiran: <span id="totalPresent">0</span> hari</p>
+                        <p class="text-white/80 text-sm">Total Tidak Hadir: <span id="totalAbsent">0</span> hari</p>
+                        <p class="text-white/80 text-sm">Presentase: <span id="attendancePercentage">0%</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data structure with 35 students
+        const initializeData = () => {
+            if (!localStorage.getItem('students')) {
+                const students = [];
+                for (let i = 1; i <= 35; i++) {
+                    students.push({
+                        id: i,
+                        name: `Siswa ${i}`,
+                        nis: `2023${i.toString().padStart(3, '0')}`,
+                        status: 'active'
+                    });
+                }
+                localStorage.setItem('students', JSON.stringify(students));
+            }
+
+            if (!localStorage.getItem('attendance')) {
+                localStorage.setItem('attendance', JSON.stringify([]));
+            }
+
+            if (!localStorage.getItem('users')) {
+                const users = [
+                    { username: 'admin', password: '12345', role: 'admin', name: 'Administrator' },
+                    { username: 'guru_mat', password: '12345', role: 'teacher', name: 'Bpk. Guru Matematika', subject: 'matematika' },
+                    { username: 'guru_ing', password: '12345', role: 'teacher', name: 'Bpk. Guru Bahasa Inggris', subject: 'bahasa_inggris' },
+                    { username: 'guru_fis', password: '12345', role: 'teacher', name: 'Bpk. Guru Fisika', subject: 'fisika' },
+                    { username: 'guru_kim', password: '12345', role: 'teacher', name: 'Bpk. Guru Kimia', subject: 'kimia' },
+                    { username: 'guru_bio', password: '12345', role: 'teacher', name: 'Bpk. Guru Biologi', subject: 'biologi' }
+                    
+                ];
+                
+                // Add student accounts
+                for (let i = 1; i <= 35; i++) {
+                    users.push({
+                        username: `siswa${i}`,
+                        password: '12345',
+                        role: 'student',
+                        name: `Siswa ${i}`,
+                        studentId: i
+                    });
+                }
+                
+                localStorage.setItem('users', JSON.stringify(users));
+            }
+        };
+
+        // Show toast notification
+        const showToast = (message, type = 'success') => {
+            const toast = document.createElement('div');
+            toast.className = `p-4 rounded-lg text-white success-toast ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+            }`;
+            toast.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas ${
+                        type === 'success' ? 'fa-check-circle' : 
+                        type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'
+                    } mr-2"></i>
+                    ${message}
+                </div>
+            `;
+            
+            document.getElementById('toastContainer').appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        };
+
+        // Update date and time
+        const updateDateTime = () => {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('currentDateTime').textContent = 
+                now.toLocaleDateString('id-ID', options);
+        };
+
+        // Login function
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                sessionStorage.setItem('currentUser', JSON.stringify(user));
+                showToast('Login berhasil!', 'success');
+                
+                setTimeout(() => {
+                    document.getElementById('loginPage').classList.add('hidden');
+                    document.getElementById('dashboard').classList.remove('hidden');
+                    loadDashboard(user);
+                }, 1000);
+            } else {
+                showToast('Username atau password salah!', 'error');
+            }
+        });
+
+        // Load dashboard based on user role
+        const loadDashboard = (user) => {
+            document.getElementById('userName').textContent = user.name;
+            document.getElementById('userRole').textContent = user.role.toUpperCase();
+            
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+
+            switch(user.role) {
+                case 'admin':
+                    document.getElementById('adminPanel').classList.remove('hidden');
+                    loadAdminDashboard();
+                    break;
+                case 'teacher':
+                    document.getElementById('teacherPanel').classList.remove('hidden');
+                    loadTeacherDashboard(user);
+                    break;
+                case 'student':
+                    document.getElementById('studentPanel').classList.remove('hidden');
+                    loadStudentDashboard(user);
+                    break;
+            }
+        };
+
+        // Admin dashboard functions
+        const loadAdminDashboard = () => {
+            const students = JSON.parse(localStorage.getItem('students') || '[]');
+            const attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+            const today = new Date().toDateString();
+            
+            const todayAttendance = attendance.filter(a => new Date(a.date).toDateString() === today);
+            document.getElementById('todayAttendance').textContent = todayAttendance.length;
+            document.getElementById('absentToday').textContent = students.length - todayAttendance.length;
+            
+            renderStudentsList();
+        };
+
+        const renderStudentsList = () => {
+            const students = JSON.parse(localStorage.getItem('students') || '[]');
+            const listElement = document.getElementById('studentsList');
+            const searchTerm = document.getElementById('searchStudent').value.toLowerCase();
+            
+            const filteredStudents = students.filter(student => 
+                student.name.toLowerCase().includes(searchTerm) ||
+                student.nis.toLowerCase().includes(searchTerm)
+            );
+            
+            listElement.innerHTML = filteredStudents.map(student => `
+                <div class="flex items-center justify-between p-3 bg-white/10 rounded-lg">
+                    <div>
+                        <div class="text-white font-medium">${student.name}</div>
+                        <div class="text-white/60 text-sm">NIS: ${student.nis}</div>
+                    </div>
+                    <span class="px-2 py-1 bg-${student.status === 'active' ? 'green' : 'red'}-500/20 text-${student.status === 'active' ? 'green' : 'red'}-300 text-xs rounded-full">
+                        ${student.status}
+                    </span>
+                </div>
+            `).join('');
+        };
+
+        const filterStudents = () => {
+            renderStudentsList();
+        };
+
+        const generateReport = () => {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const subject = document.getElementById('reportSubject').value;
+            
+            if (!startDate || !endDate) {
+                showToast('Pilih tanggal terlebih dahulu!', 'error');
+                return;
+            }
+            
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            const students = JSON.parse(localStorage.getItem('students') || '[]');
+            const attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+            
+            const filteredAttendance = attendance.filter(a => {
+                const attDate = new Date(a.date);
+                const subjectMatch = subject === 'all' || a.subject === subject;
+                return attDate >= start && attDate <= end && subjectMatch;
+            });
+            
+            const presentCount = filteredAttendance.length;
+            const totalPossible = students.length * Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+            
+            document.getElementById('reportStats').innerHTML = `
+                <p>Periode: ${start.toLocaleDateString('id-ID')} - ${end.toLocaleDateString('id-ID')}</p>
+                <p>Mata Pelajaran: ${subject === 'all' ? 'Semua' : subject}</p>
+                <p>Total Kehadiran: ${presentCount}</p>
+                <p>Presentase: ${totalPossible > 0 ? ((presentCount / totalPossible) * 100).toFixed(1) : 0}%</p>
+            `;
+        };
+
+        // Teacher dashboard functions
+        const loadTeacherDashboard = (user) => {
+            renderAttendanceList(user.subject);
+            updateTodaySummary(user.subject);
+        };
+
+        const renderAttendanceList = (subject) => {
+            const students = JSON.parse(localStorage.getItem('students') || '[]');
+            const listElement = document.getElementById('attendanceList');
+            const today = new Date().toDateString();
+            const attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+            const searchTerm = document.getElementById('searchStudentTeacher').value.toLowerCase();
+            
+            const filteredStudents = students.filter(student => 
+                student.name.toLowerCase().includes(searchTerm) ||
+                student.nis.toLowerCase().includes(searchTerm)
+            );
+            
+            listElement.innerHTML = filteredStudents.map(student => {
+                const isPresent = attendance.some(a => 
+                    a.studentId === student.id && 
+                    new Date(a.date).toDateString() === today &&
+                    a.subject === subject
+                );
+                
+                return `
+                    <div class="flex items-center justify-between p-3 bg-white/10 rounded-lg">
+                        <div>
+                            <div class="text-white font-medium">${student.name}</div>
+                            <div class="text-white/60 text-sm">NIS: ${student.nis}</div>
+                        </div>
+                        <label class="inline-flex items-center">
+                            <input type="checkbox" class="w-5 h-5 text-green-500 bg-gray-100 border-gray-300 rounded focus:ring-green-500" 
+                                   data-student-id="${student.id}" ${isPresent ? 'checked disabled' : ''}>
+                            <span class="ml-2 text-white">Hadir</span>
+                        </label>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        const filterStudentsTeacher = () => {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            renderAttendanceList(user.subject);
+        };
+
+        const markAllPresent = () => {
+            const checkboxes = document.querySelectorAll('#attendanceList input[type="checkbox"]:not(:disabled)');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = true;
+            });
+            showToast('Semua siswa ditandai hadir', 'success');
+        };
+
+        const submitAttendance = () => {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            const subject = document.getElementById('subjectSelect').value;
+            const meetingNumber = document.getElementById('meetingNumber').value;
+            const checkboxes = document.querySelectorAll('#attendanceList input[type="checkbox"]:not(:disabled)');
+            const attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+            const today = new Date();
+            
+            let count = 0;
+            checkboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    const studentId = parseInt(checkbox.dataset.studentId);
+                    attendance.push({
+                        studentId,
+                        date: today.toISOString(),
+                        subject,
+                        meetingNumber: parseInt(meetingNumber),
+                        status: 'present',
+                        timestamp: today.getTime(),
+                        teacher: user.name
+                    });
+                    count++;
+                    checkbox.disabled = true;
+                }
+            });
+            
+            localStorage.setItem('attendance', JSON.stringify(attendance));
+            showToast(`${count} siswa berhasil diabsen untuk ${subject}!`, 'success');
+            updateTodaySummary(subject);
+        };
+
+        const updateTodaySummary = (subject) => {
+            const today = new Date().toDateString();
+            const attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+            const students = JSON.parse(localStorage.getItem('students') || '[]');
+            
+            const todayAttendance = attendance.filter(a => 
+                new Date(a.date).toDateString() === today && 
+                a.subject === subject
+            );
+            
+            document.getElementById('todaySummary').innerHTML = `
+                <p>Mata Pelajaran: ${subject}</p>
+                <p>Hadir: ${todayAttendance.length} siswa</p>
+                <p>Tidak Hadir: ${students.length - todayAttendance.length} siswa</p>
+                <p>Presentase: ${((todayAttendance.length / students.length) * 100).toFixed(1)}%</p>
+            `;
+        };
+
+        // Student dashboard functions
+        const loadStudentDashboard = (user) => {
+            checkAttendanceStatus(user);
+            loadAttendanceHistory(user);
+        };
+
+        const checkAttendanceStatus = (user) => {
+            const today = new Date().toDateString();
+            const attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+            
+            const todayAttendance = attendance.find(a => 
+                a.studentId === user.studentId && 
+                new Date(a.date).toDateString() === today
+            );
+            
+            const statusElement = document.getElementById('attendanceStatus');
+            const buttonElement = document.getElementById('attendanceButton');
+            
+            if (todayAttendance) {
+                statusElement.innerHTML = `
+                    <div class="w-16 h-16 mx-auto mb-4 bg-green-400/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-check text-green-400 text-2xl"></i>
+                    </div>
+                    <p class="text-green-400 font-semibold">Sudah Absen Hari Ini</p>
+                    <p class="text-white/60 text-sm mt-1">Mapel: ${todayAttendance.subject}</p>
+                    <p class="text-white/60 text-sm">${new Date(todayAttendance.date).toLocaleTimeString('id-ID')}</p>
+                `;
+                buttonElement.disabled = true;
+                buttonElement.classList.remove('bg-green-500', 'hover:bg-green-600');
+                buttonElement.classList.add('bg-gray-400', 'cursor-not-allowed');
+                buttonElement.innerHTML = '<i class="fas fa-check mr-2"></i>Sudah Absen';
+            } else {
+                statusElement.innerHTML = `
+                    <div class="w-16 h-16 mx-auto mb-4 bg-yellow-400/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-clock text-yellow-400 text-2xl"></i>
+                    </div>
+                    <p class="text-yellow-400 font-semibold">Belum Absen Hari Ini</p>
+                `;
+                buttonElement.disabled = false;
+                buttonElement.classList.remove('bg-gray-400', 'cursor-not-allowed');
+                buttonElement.classList.add('bg-green-500', 'hover:bg-green-600');
+                buttonElement.innerHTML = '<i class="fas fa-fingerprint mr-2"></i>Absen Sekarang';
+            }
+        };
+
+        const markAttendance = () => {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            const attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+            const now = new Date();
+            
+            // Determine current period based on time
+            let subject = 'general';
+            const hour = now.getHours();
+            if (hour >= 7 && hour < 9) subject = 'matematika';
+            else if (hour >= 9 && hour < 11) subject = 'bahasa_inggris';
+            else if (hour >= 11 && hour < 13) subject = 'fisika';
+            else if (hour >= 13 && hour < 15) subject = 'kimia';
+            else if (hour >= 15 && hour < 17) subject = 'biologi';
+            
+            attendance.push({
+                studentId: user.studentId,
+                date: now.toISOString(),
+                subject,
+                status: 'present',
+                timestamp: now.getTime(),
+                teacher: 'System Auto'
+            });
+            
+            localStorage.setItem('attendance', JSON.stringify(attendance));
+            showToast('Absensi berhasil dicatat!', 'success');
+            checkAttendanceStatus(user);
+            loadAttendanceHistory(user);
+        };
+
+        const loadAttendanceHistory = (user) => {
+            const month = parseInt(document.getElementById('monthSelect').value);
+            const subjectFilter = document.getElementById('subjectFilter').value;
+            const attendance = JSON.parse(localStorage.getItem('attendance') || '[]');
+            const currentYear = new Date().getFullYear();
+            
+            const monthAttendance = attendance.filter(a => {
+                const date = new Date(a.date);
+                const subjectMatch = subjectFilter === 'all' || a.subject === subjectFilter;
+                return date.getMonth() === month && 
+                       date.getFullYear() === currentYear &&
+                       a.studentId === user.studentId &&
+                       subjectMatch;
+            }).sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            const historyElement = document.getElementById('attendanceHistory');
+            historyElement.innerHTML = monthAttendance.length > 0 ? 
+                monthAttendance.map(att => `
+                    <div class="flex items-center justify-between p-2 bg-white/10 rounded">
+                        <div class="text-white text-sm">
+                            ${new Date(att.date).toLocaleDateString('id-ID')}
+                            <div class="text-white/60 text-xs">${att.subject}</div>
+                        </div>
+                        <span class="px-2 py-1 bg-green-500/20 text-green-300 text-xs rounded-full">
+                            Hadir
+                        </span>
+                    </div>
+                `).join('') : 
+                '<p class="text-white/60 text-center py-4">Tidak ada data presensi</p>';
+            
+            const totalDays = new Date(currentYear, month + 1, 0).getDate();
+            document.getElementById('totalPresent').textContent = monthAttendance.length;
+            document.getElementById('totalAbsent').textContent = totalDays - monthAttendance.length;
+            document.getElementById('attendancePercentage').textContent = 
+                `${((monthAttendance.length / totalDays) * 100).toFixed(1)}%`;
+        };
+
+        // Event listeners
+        document.getElementById('monthSelect').addEventListener('change', function() {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (user && user.role === 'student') {
+                loadAttendanceHistory(user);
+            }
+        });
+
+        document.getElementById('subjectFilter').addEventListener('change', function() {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (user && user.role === 'student') {
+                loadAttendanceHistory(user);
+            }
+        });
+
+        // Logout function
+        const logout = () => {
+            sessionStorage.removeItem('currentUser');
+            document.getElementById('dashboard').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('teacherPanel').classList.add('hidden');
+            document.getElementById('studentPanel').classList.add('hidden');
+            
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        };
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeData();
+            updateDateTime();
+            
+            // Check if user is already logged in
+            const currentUser = sessionStorage.getItem('currentUser');
+            if (currentUser) {
+                const user = JSON.parse(currentUser);
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('dashboard').classList.remove('hidden');
+                loadDashboard(user);
+            }
+        });
+    </script>
+</body>
+</html>
+
